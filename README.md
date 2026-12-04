@@ -86,6 +86,7 @@ Supported Platforms
 pip install vda5050_core
 ```
 
+
 ### Build from source
 
 Requirements
@@ -94,7 +95,42 @@ Requirements
 - **System Libraries:** `nlohmann-json3-dev`, `libfmt-dev`, `libpaho-mqtt-dev`, `libpaho-mqttpp-dev`
 - **Optional:** ROS 2 (Humble/Jazzy) for `vda5050_interfaces`, `pybind11` for Python bindings.
 
-The following instructions are for Ubuntu 22.04+
+#### Option 1: Build as a ROS 2 package (`rosdep` and `colcon`)
+
+1. Create a ROS 2 workspace and clone the repository:
+
+   ```bash
+   mkdir -p ~/vda5050_ws/src
+   cd ~/vda5050_ws/src
+   git clone https://github.com/ros-industrial/vda5050_core.git
+   ```
+
+1. Install dependencies using `rosdep`:
+
+   ```bash
+   cd ~/vda5050_ws
+   rosdep update
+   rosdep install --from-paths src --ignore-src -r -y
+   ```
+
+1. Build the package with `colcon`:
+
+   ```bash
+   colcon build
+   ```
+
+1. Source your workspace:
+
+   ```bash
+   source install/setup.bash
+   ```
+
+#### Option 2: Build as a standalone C++ package (Plain CMake)
+
+> [!NOTE]
+> Installing dependencies manually via `apt` may conflict with packages managed by `rosdep`. Use Option 1 if you are building inside a ROS 2 environment.
+
+The following instructions are for Ubuntu 24.04:
 
 1. Install the required build dependencies:
 
@@ -105,23 +141,30 @@ The following instructions are for Ubuntu 22.04+
        libpaho-mqttpp-dev \
        libfmt-dev \
        nlohmann-json3-dev \
-       pybind11-json-dev
+       pybind11-json-dev \
+       libgtest-dev \
+       libgmock-dev
    ```
 
-1. Create a workspace and clone the repository:
+1. Clone the repository:
 
    ```bash
-   mkdir -p ~/vda5050_ws/src
-   cd ~/vda5050_ws/src
-
    git clone https://github.com/ros-industrial/vda5050_core.git
+   cd vda5050_core
    ```
 
-1. Build the package:
+1. Configure with CMake:
 
    ```bash
-   cd ~/vda5050_ws
-   colcon build
+   cd vda5050_core  # navigate to the subdirectory containing the CMakeLists.txt
+   mkdir build && cd build
+   cmake ..
+   ```
+
+1. Build the library:
+
+   ```bash
+   cmake --build . -j
    ```
 
 #### Build Options
