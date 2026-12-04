@@ -86,42 +86,75 @@ Supported Platforms
 pip install vda5050_core
 ```
 
+
 ### Build from source
 
-Requirements
+#### Requirements
 - **C++ Compiler:** C++17 or higher
-- **Build System:** CMake $\ge$ 3.8, `colcon` (optional for ROS 2 workspaces)
+- **Build System:** CMake $\ge$ 3.8, `colcon` (for ROS 2 workspaces)
 - **System Libraries:** `nlohmann-json3-dev`, `libfmt-dev`, `libpaho-mqtt-dev`, `libpaho-mqttpp-dev`
-- **Optional:** ROS 2 (Humble/Jazzy) for `vda5050_interfaces`, `pybind11` for Python bindings.
+- **Optional:** ROS 2 (Humble/Jazzy) for `vda5050_interfaces`, `pybind11` for Python bindings
 
-The following instructions are for Ubuntu 22.04+
+#### Option 1: Build as a ROS 2 package (`rosdep` and `colcon`)
+
+1. Create a ROS 2 workspace and clone the repository:
+
+   ```bash
+   mkdir -p ~/vda5050_ws/src
+   cd ~/vda5050_ws/src
+   git clone https://github.com/ros-industrial/vda5050_core.git
+   ```
+
+2. Install dependencies using `rosdep`:
+
+   ```bash
+   cd ~/vda5050_ws
+   rosdep update
+   rosdep install --from-paths src --ignore-src -r -y
+   ```
+
+3. Build the package with `colcon`:
+
+   ```bash
+   colcon build --cmake-args -DENABLE_ROS2=ON
+   ```
+
+4. Source your workspace:
+
+   ```bash
+   source install/setup.bash
+   ```
+
+#### Option 2: Build as a standalone C++ package (Plain CMake)
+
+> **Note:** Installing dependencies manually via `apt` may conflict with packages managed by `rosdep`. Use Option 1 if you are building inside a ROS 2 environment.
+
+The following instructions are for Ubuntu 24.04:
 
 1. Install the required build dependencies:
 
    ```bash
    sudo apt update
    sudo apt install \
-       libpaho-mqtt-dev \
-       libpaho-mqttpp-dev \
-       libfmt-dev \
-       nlohmann-json3-dev \
-       pybind11-json-dev
+     libpaho-mqtt-dev \
+     libpaho-mqttpp-dev \
+     libfmt-dev \
+     nlohmann-json3-dev \
+     pybind11-json-dev
    ```
 
-1. Create a workspace and clone the repository:
+2. Clone the repository and configure with CMake:
 
    ```bash
-   mkdir -p ~/vda5050_ws/src
-   cd ~/vda5050_ws/src
-
    git clone https://github.com/ros-industrial/vda5050_core.git
+   cd vda5050_core
+   cmake -B build -DENABLE_ROS2=OFF
    ```
 
-1. Build the package:
+3. Build the library:
 
    ```bash
-   cd ~/vda5050_ws
-   colcon build
+   cmake --build build -j
    ```
 
 #### Build Options
