@@ -201,6 +201,54 @@ TEST(StateManagerTest, ClearActionStateRemovesAll)
   EXPECT_TRUE(state.action_states.empty());
 }
 
+TEST(StateManagerTest, ClearActionStatesByStatusRemovesOnlyMatching)
+{
+  auto manager = StateManager::make();
+
+  auto make_action_state = [](const std::string& id, ActionStatus status) {
+    ActionState action_state;
+    action_state.action_id = id;
+    action_state.action_status = status;
+    return action_state;
+  };
+
+  manager->set_action_states(
+    {make_action_state("finished_1", ActionStatus::FINISHED),
+     make_action_state("running", ActionStatus::RUNNING),
+     make_action_state("finished_2", ActionStatus::FINISHED),
+     make_action_state("failed", ActionStatus::FAILED)});
+  manager->consume_publish_requested();
+
+  manager->clear_action_states(ActionStatus::FINISHED);
+
+  auto state = manager->state();
+
+  ASSERT_EQ(state.action_states.size(), 2);
+  EXPECT_EQ(state.action_states[0].action_id, "running");
+  EXPECT_EQ(state.action_states[1].action_id, "failed");
+  EXPECT_TRUE(manager->consume_publish_requested());
+}
+
+TEST(StateManagerTest, ClearActionStatesByStatusWithoutMatchKeepsState)
+{
+  auto manager = StateManager::make();
+
+  ActionState running;
+  running.action_id = "running";
+  running.action_status = ActionStatus::RUNNING;
+
+  manager->add_action_state(running);
+  manager->consume_publish_requested();
+
+  manager->clear_action_states(ActionStatus::FINISHED);
+
+  auto state = manager->state();
+
+  ASSERT_EQ(state.action_states.size(), 1);
+  EXPECT_EQ(state.action_states[0].action_id, "running");
+  EXPECT_FALSE(manager->consume_publish_requested());
+}
+
 TEST(StateManagerTest, AddErrorAppends)
 {
   auto manager = StateManager::make();
