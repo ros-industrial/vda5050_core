@@ -18,6 +18,10 @@
 
 #include <gmock/gmock.h>
 
+#include <algorithm>
+#include <string>
+#include <vector>
+
 #include "adapter_test_fixture.hpp"
 
 class AdapterActionTest : public AdapterTest
@@ -223,4 +227,66 @@ TEST_F(AdapterActionTest, CallbackExceptionHandled)
   SUCCEED();
 
   adapter->stop();
+}
+
+TEST_F(AdapterActionTest, DefaultFactsheetDeclaresBuiltInInstantActions)
+{
+  adapter->start();
+
+  InstantActions actions;
+  actions.actions.push_back(make_action("action_1", "factsheetRequest"));
+
+  inject_message(
+    fmt::format("{}/instantActions", protocol_adapter->get_topic_prefix()),
+    nlohmann::json(actions).dump());
+
+  const std::string factsheet_topic =
+    fmt::format("{}/factsheet", protocol_adapter->get_topic_prefix());
+
+  std::string factsheet_message;
+  ASSERT_TRUE(wait_until([&] {
+    std::lock_guard<std::mutex> lock(publish_mutex);
+    for (const auto& message : published)
+    {
+      if (message.topic == factsheet_topic)
+      {
+        factsheet_message = message.message;
+        return true;
+      }
+    }
+    return false;
+  }));
+
+  adapter->stop();
+
+  const auto factsheet =
+    nlohmann::json::parse(factsheet_message).get<Factsheet>();
+  const auto& agv_actions = factsheet.protocol_features.agv_actions;
+
+  auto find_action = [&](const std::string& action_type) {
+    return std::find_if(
+      agv_actions.begin(), agv_actions.end(), [&](const AGVAction& action) {
+        return action.action_type == action_type;
+      });
+  };
+
+  for (const std::string action_type :
+       {"factsheetRequest", "stateRequest", "initPosition"})
+  {
+    auto action = find_action(action_type);
+    ASSERT_NE(action, agv_actions.end()) << action_type << " is not declared";
+    EXPECT_THAT(action->action_scopes, ElementsAre(ActionScope::INSTANT));
+  }
+
+  auto init_position = find_action("initPosition");
+  ASSERT_TRUE(init_position->action_parameters.has_value());
+
+  std::vector<std::string> keys;
+  for (const auto& parameter : init_position->action_parameters.value())
+  {
+    keys.push_back(parameter.key);
+    EXPECT_EQ(parameter.is_optional, false) << parameter.key;
+  }
+  EXPECT_THAT(
+    keys, UnorderedElementsAre("x", "y", "theta", "mapId", "lastNodeId"));
 }
