@@ -97,6 +97,58 @@ auto protocol_adapter = ProtocolAdapter::make(
 auto adapter = client::adapter::Adapter::make(protocol_adapter);
 ```
 
+#### MQTT Connection Options
+
+`create_default_client_unique()` only takes the broker address and client ID.
+To set other connection options, such as broker credentials or TLS, create the
+Paho client directly and change its `connect_options()` before passing it on:
+
+```cpp
+#include <mqtt/ssl_options.h>
+
+#include "vda5050_core/transport/paho_mqtt_client.hpp"
+
+auto mqtt_client =
+  vda5050_core::transport::PahoMqttClient::make_unique(
+    "ssl://192.168.1.10:8883",
+    "robot_1_vda5050_adapter");
+
+mqtt::connect_options& options = mqtt_client->connect_options();
+options.set_user_name("robot_1");
+options.set_password("change-me");
+
+mqtt::ssl_options ssl;
+ssl.set_trust_store("/etc/vda5050/ca.crt");  // CA certificate of the broker
+options.set_ssl(ssl);
+
+auto protocol_adapter = ProtocolAdapter::make(
+  std::move(mqtt_client),
+  "uagv",
+  "2.0.0",
+  "MyCompany",
+  "AGV-001"
+);
+```
+
+`connect_options()` returns the Paho
+[`mqtt::connect_options`](https://github.com/eclipse-paho/paho.mqtt.cpp/blob/v1.5.0/include/mqtt/connect_options.h)
+that the client uses when it connects, so any option Paho supports can be set
+this way. The options are copied when the client connects, so set them before
+the adapter starts: later changes do not affect the current connection.
+`ssl://` addresses need a Paho build with SSL support.
+
+`PahoMqttClient` starts with these options:
+
+| Option                 | Default                                                |
+| ---------------------- | ------------------------------------------------------ |
+| MQTT version           | 3.1.1                                                  |
+| Clean session          | `false`                                                |
+| User name and password | empty                                                  |
+| Automatic reconnect    | on, the wait between attempts doubles from 2 s to 32 s |
+
+Leave the last will options unchanged: the adapter sets its own last will
+through `set_will()`.
+
 ### 3.2 Replace Simulated Navigation and Report Navigation Completion
 
 Forward navigation requests to local controllers. If a transformation for
