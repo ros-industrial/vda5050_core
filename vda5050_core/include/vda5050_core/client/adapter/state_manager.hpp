@@ -74,6 +74,10 @@ public:
 
   void clear_action_states();
 
+  /// \brief Remove only the action states with the given status, for example
+  /// all FINISHED actions. Requests a state publish if any were removed.
+  void clear_action_states(types::ActionStatus action_status);
+
   void add_error(const types::Error& error);
 
   void set_errors(const std::vector<types::Error>& errors);
