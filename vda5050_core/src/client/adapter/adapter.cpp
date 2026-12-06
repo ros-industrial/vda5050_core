@@ -16,8 +16,10 @@
  * limitations under the License.
  */
 
+#include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "vda5050_core/errors/error_codes.hpp"
 #include "vda5050_core/logger/logger.hpp"
@@ -603,7 +605,56 @@ types::Factsheet Adapter::Implementation::make_default_factsheet()
 
   factsheet.protocol_features.optional_parameters = {};
 
-  factsheet.protocol_features.agv_actions = {};
+  // Instant actions that the adapter handles itself in process_actions().
+  // initPosition is passed on to the on_localize() callback.
+  types::AGVAction factsheet_request;
+  factsheet_request.action_type = "factsheetRequest";
+  factsheet_request.action_scopes = {types::ActionScope::INSTANT};
+  factsheet_request.action_description =
+    "Requests the AGV to send its factsheet.";
+
+  types::AGVAction state_request;
+  state_request.action_type = "stateRequest";
+  state_request.action_scopes = {types::ActionScope::INSTANT};
+  state_request.action_description =
+    "Requests the AGV to send a new state report.";
+
+  auto make_required_parameter = [](
+                                   const std::string& key,
+                                   types::ValueDataType value_data_type,
+                                   const std::string& description) {
+    types::ActionParameterFactsheet parameter;
+    parameter.key = key;
+    parameter.value_data_type = value_data_type;
+    parameter.description = description;
+    parameter.is_optional = false;
+    return parameter;
+  };
+
+  // handle_init_position() fails the action unless all of these are given.
+  types::AGVAction init_position;
+  init_position.action_type = "initPosition";
+  init_position.action_scopes = {types::ActionScope::INSTANT};
+  init_position.action_description =
+    "Resets (overrides) the pose of the AGV with the given parameters.";
+  init_position.action_parameters =
+    std::vector<types::ActionParameterFactsheet>{
+      make_required_parameter(
+        "x", types::ValueDataType::FLOAT, "X-position on the map [m]."),
+      make_required_parameter(
+        "y", types::ValueDataType::FLOAT, "Y-position on the map [m]."),
+      make_required_parameter(
+        "theta", types::ValueDataType::FLOAT,
+        "Orientation of the AGV on the map [rad], in the range [-pi, pi]."),
+      make_required_parameter(
+        "mapId", types::ValueDataType::STRING,
+        "ID of the map the position refers to."),
+      make_required_parameter(
+        "lastNodeId", types::ValueDataType::STRING,
+        "ID of the node the AGV reports as its last node.")};
+
+  factsheet.protocol_features.agv_actions = {
+    factsheet_request, state_request, init_position};
 
   return factsheet;
 }
