@@ -97,7 +97,7 @@ auto protocol_adapter = ProtocolAdapter::make(
 auto adapter = client::adapter::Adapter::make(protocol_adapter);
 ```
 
-#### MQTT Connection Options
+#### MQTT Connection Options (optional)
 
 `create_default_client_unique()` only takes the broker address and client ID.
 To set other connection options, such as broker credentials or TLS, create the
@@ -134,7 +134,7 @@ auto protocol_adapter = ProtocolAdapter::make(
 [`mqtt::connect_options`](https://github.com/eclipse-paho/paho.mqtt.cpp/blob/v1.5.0/include/mqtt/connect_options.h)
 that the client uses when it connects, so any option Paho supports can be set
 this way. The options are copied when the client connects, so set them before
-the adapter starts: later changes do not affect the current connection.
+calling `adapter->start()` as later changes do not affect the current connection.
 `ssl://` addresses need a Paho build with SSL support.
 
 `PahoMqttClient` starts with these options:
@@ -146,8 +146,12 @@ the adapter starts: later changes do not affect the current connection.
 | User name and password | empty                                                  |
 | Automatic reconnect    | on, the wait between attempts doubles from 2 s to 32 s |
 
-Leave the last will options unchanged: the adapter sets its own last will
-through `set_will()`.
+Leave the last will options unchanged as `Adapter::start()` replaces it with the
+adapter's own will before connecting.
+
+Because clean session is off, the broker keeps the client's session between connections.
+So, use a client ID that is unique to each robot and stays the same across restarts.
+To start with a fresh session on every connect, call `options.set_clean_session(true)`.
 
 ### 3.2 Replace Simulated Navigation and Report Navigation Completion
 

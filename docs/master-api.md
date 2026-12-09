@@ -19,7 +19,7 @@ auto master = VDA5050Master::make(mqtt);
 To set broker credentials or TLS, create the client with
 `vda5050_core::transport::PahoMqttClient::make_shared()` instead and change its
 `connect_options()` before calling `VDA5050Master::make()`, as shown in
-[MQTT Connection Options](client-adapter.md#mqtt-connection-options).
+[MQTT Connection Options](client-adapter.md#mqtt-connection-options-optional).
 
 ## Contents
 
