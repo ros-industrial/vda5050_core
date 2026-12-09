@@ -336,6 +336,12 @@ The factsheet may include:
 If a factsheet is not supplied during adapter initialization, a default
 one will be created for you.
 
+When `adapter->start()` runs, the adapter adds the instant actions that it
+handles itself to the factsheet, whether it is your own or the default one:
+`factsheetRequest`, `stateRequest`, and `initPosition` if an `on_localize`
+handler is registered. An action that the factsheet already declares is left
+as it is.
+
 ### 3.7 Adapter Lifecycle and Entrypoint
 
 The startup and shutdown section of the example can remain mostly unchanged.
