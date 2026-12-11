@@ -72,6 +72,8 @@ public:
 
   void set_action_states(const std::vector<types::ActionState>& action_states);
 
+  /// \brief Remove all action states. Requests a state publish if any were
+  /// removed.
   void clear_action_states();
 
   /// \brief Remove only the action states with the given status, for example
