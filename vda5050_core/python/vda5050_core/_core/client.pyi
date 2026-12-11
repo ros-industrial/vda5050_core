@@ -6,6 +6,7 @@
 Native VDA5050 client API
 """
 from __future__ import annotations
+import typing
 import vda5050_core._core.types
 __all__: list[str] = ['Pose2D', 'StateManager', 'Transformation']
 class Pose2D:
@@ -21,7 +22,11 @@ class StateManager:
         ...
     def add_information(self, arg0: vda5050_core._core.types.Info) -> None:
         ...
+    @typing.overload
     def clear_action_states(self) -> None:
+        ...
+    @typing.overload
+    def clear_action_states(self, action_status: vda5050_core._core.types.ActionStatus) -> None:
         ...
     def clear_errors(self) -> None:
         ...
