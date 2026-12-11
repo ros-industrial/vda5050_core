@@ -194,11 +194,24 @@ TEST(StateManagerTest, ClearActionStateRemovesAll)
   std::vector<ActionState> actions(2);
 
   manager->set_action_states(actions);
+  manager->consume_publish_requested();
   manager->clear_action_states();
 
   auto state = manager->state();
 
   EXPECT_TRUE(state.action_states.empty());
+  EXPECT_TRUE(manager->consume_publish_requested());
+}
+
+TEST(StateManagerTest, ClearActionStatesWhenEmptyDoesNotRequestPublish)
+{
+  auto manager = StateManager::make();
+  manager->consume_publish_requested();
+
+  manager->clear_action_states();
+
+  EXPECT_TRUE(manager->state().action_states.empty());
+  EXPECT_FALSE(manager->consume_publish_requested());
 }
 
 TEST(StateManagerTest, ClearActionStatesByStatusRemovesOnlyMatching)
