@@ -157,6 +157,8 @@ void StateManager::set_action_states(
 void StateManager::clear_action_states()
 {
   std::lock_guard<std::mutex> lock(mutex_);
+  if (state_.action_states.empty()) return;
+
   state_.action_states.clear();
   publish_requested_ = true;
 }
