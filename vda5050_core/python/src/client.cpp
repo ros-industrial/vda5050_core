@@ -76,7 +76,14 @@ void bind_client(py::module_& m)
     .def("set_safety_state", &StateManager::set_safety_state)
     .def("add_action_state", &StateManager::add_action_state)
     .def("set_action_states", &StateManager::set_action_states)
-    .def("clear_action_states", &StateManager::clear_action_states)
+    .def(
+      "clear_action_states",
+      py::overload_cast<>(&StateManager::clear_action_states))
+    .def(
+      "clear_action_states",
+      py::overload_cast<vda5050_core::types::ActionStatus>(
+        &StateManager::clear_action_states),
+      py::arg("action_status"))
     .def("add_error", &StateManager::add_error)
     .def("set_errors", &StateManager::set_errors)
     .def("clear_errors", &StateManager::clear_errors)
