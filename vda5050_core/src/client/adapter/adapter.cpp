@@ -16,8 +16,11 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include "vda5050_core/errors/error_codes.hpp"
 #include "vda5050_core/logger/logger.hpp"
@@ -609,6 +612,80 @@ types::Factsheet Adapter::Implementation::make_default_factsheet()
 }
 
 //=============================================================================
+void Adapter::Implementation::add_built_in_actions(
+  types::Factsheet& factsheet) const
+{
+  // Instant actions that the adapter handles itself in process_actions().
+  types::AGVAction factsheet_request;
+  factsheet_request.action_type = "factsheetRequest";
+  factsheet_request.action_scopes = {types::ActionScope::INSTANT};
+  factsheet_request.action_description =
+    "Requests the AGV to send its factsheet.";
+
+  types::AGVAction state_request;
+  state_request.action_type = "stateRequest";
+  state_request.action_scopes = {types::ActionScope::INSTANT};
+  state_request.action_description =
+    "Requests the AGV to send a new state report.";
+
+  std::vector<types::AGVAction> built_in_actions{
+    factsheet_request, state_request};
+
+  // initPosition is passed on to the on_localize() callback, so it is only
+  // declared when one is registered. Without it the action always fails.
+  if (localization_callback)
+  {
+    auto make_required_parameter = [](
+                                     const std::string& key,
+                                     types::ValueDataType value_data_type,
+                                     const std::string& description) {
+      types::ActionParameterFactsheet parameter;
+      parameter.key = key;
+      parameter.value_data_type = value_data_type;
+      parameter.description = description;
+      parameter.is_optional = false;
+      return parameter;
+    };
+
+    // handle_init_position() fails the action unless all of these are given.
+    types::AGVAction init_position;
+    init_position.action_type = "initPosition";
+    init_position.action_scopes = {types::ActionScope::INSTANT};
+    init_position.action_description =
+      "Resets (overrides) the pose of the AGV with the given parameters.";
+    init_position.action_parameters =
+      std::vector<types::ActionParameterFactsheet>{
+        make_required_parameter(
+          "x", types::ValueDataType::FLOAT, "X-position on the map [m]."),
+        make_required_parameter(
+          "y", types::ValueDataType::FLOAT, "Y-position on the map [m]."),
+        make_required_parameter(
+          "theta", types::ValueDataType::FLOAT,
+          "Orientation of the AGV on the map [rad], in the range [-pi, pi]."),
+        make_required_parameter(
+          "mapId", types::ValueDataType::STRING,
+          "ID of the map the position refers to."),
+        make_required_parameter(
+          "lastNodeId", types::ValueDataType::STRING,
+          "ID of the node the AGV reports as its last node.")};
+
+    built_in_actions.push_back(init_position);
+  }
+
+  // Leave an action the factsheet already declares as it is.
+  auto& agv_actions = factsheet.protocol_features.agv_actions;
+  for (auto& built_in_action : built_in_actions)
+  {
+    const bool declared = std::any_of(
+      agv_actions.begin(), agv_actions.end(),
+      [&built_in_action](const types::AGVAction& action) {
+        return action.action_type == built_in_action.action_type;
+      });
+    if (!declared) agv_actions.push_back(std::move(built_in_action));
+  }
+}
+
+//=============================================================================
 bool Adapter::Implementation::is_order_complete(const ActiveOrder& active_order)
 {
   if (active_order.order.nodes.empty()) return true;
@@ -684,6 +761,7 @@ void Adapter::start()
   {
     factsheet_manager->factsheet = pimpl_->make_default_factsheet();
   }
+  pimpl_->add_built_in_actions(factsheet_manager->factsheet.value());
 
   pimpl_->set_connection_will();
   pimpl_->protocol_adapter->connect();
