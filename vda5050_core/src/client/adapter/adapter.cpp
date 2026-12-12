@@ -482,22 +482,41 @@ void Adapter::Implementation::handle_init_position(
 
   for (const auto& parameter : parameters)
   {
-    if (parameter.key == "x")
-      x = std::stod(parameter.value);
-    else if (parameter.key == "y")
-      y = std::stod(parameter.value);
-    else if (parameter.key == "theta")
-      theta = std::stod(parameter.value);
-    else if (parameter.key == "mapId")
-      map_id = parameter.value;
-    else if (parameter.key == "lastNodeId")
-      last_node_id = parameter.value;
+    try
+    {
+      if (parameter.key == "x")
+        x = std::stod(parameter.value);
+      else if (parameter.key == "y")
+        y = std::stod(parameter.value);
+      else if (parameter.key == "theta")
+        theta = std::stod(parameter.value);
+      else if (parameter.key == "mapId")
+        map_id = parameter.value;
+      else if (parameter.key == "lastNodeId")
+        last_node_id = parameter.value;
+    }
+    catch (const std::exception&)
+    {
+      // std::stod throws on input that is not a number, or does not fit a
+      // double. This runs on the dispatch thread, where an escaping exception
+      // would terminate the whole client, so reject the action instead.
+      VDA5050_ERROR(
+        "Rejected initPosition: parameter [{}] is not a number",
+        parameter.key);
+
+      // execution->failed() already requests a state publish through its
+      // status callback.
+      execution->failed(
+        "Invalid initPosition parameter [" + parameter.key +
+        "]: expected a number");
+      return;
+    }
   }
 
   if (!x || !y || !theta || !map_id || !last_node_id)
   {
+    // execution->failed() already requests a state publish.
     execution->failed("Missing initPosition parameters");
-    request_state_publish();
     return;
   }
 
@@ -531,8 +550,8 @@ void Adapter::Implementation::handle_init_position(
   }
   else
   {
+    // execution->failed() already requests a state publish.
     execution->failed("Localization failure due to missing handler");
-    request_state_publish();
   }
 }
 
