@@ -1,0 +1,48 @@
+
+[workspace]
+name = "vda5050-core"
+version = "0.1.0"
+description = "Native macOS build environment for VDA5050 Core"
+channels = ["conda-forge"]
+platforms = ["osx-arm64"]
+preview = ["pixi-build"]
+
+[dependencies]
+cmake = ">=3.28,<4"
+ninja = ">=1.11,<2"
+cxx-compiler = "*"
+fmt = ">=12.1,<13"
+nlohmann_json = ">=3.11,<4"
+gtest = ">=1.17,<2"
+openssl = ">=3,<4"
+
+# Python bindings
+python = "3.13.*"
+pybind11 = ">=2.13,<3"
+pybind11_json = ">=0.3,<0.4"
+
+# Native MQTT libraries
+paho-mqtt-cpp = { path = "./recipes/paho-mqtt-cpp" }
+
+[tasks]
+configure = """
+cmake -S vda5050_core -B build-pixi \
+  -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_COMPILER="$CONDA_PREFIX/bin/clang" \
+  -DCMAKE_CXX_COMPILER="$CONDA_PREFIX/bin/clang++" \
+  -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  -DCMAKE_PREFIX_PATH="$CONDA_PREFIX" \
+  -DOPENSSL_ROOT_DIR="$CONDA_PREFIX" \
+  -DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF \
+  -DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF \
+  -DENABLE_ROS2=OFF \
+  -DBUILD_PYTHON=ON \
+  -DPython_EXECUTABLE="$CONDA_PREFIX/bin/python" \
+  -DBUILD_EXAMPLES=ON \
+  -DBUILD_TESTING=ON
+"""
+
+build = { cmd = "cmake --build build-pixi --parallel 4", depends-on = ["configure"] }
+
+test = { cmd = "ctest --test-dir build-pixi --output-on-failure", depends-on = ["build"] }

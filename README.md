@@ -167,6 +167,46 @@ The following instructions are for Ubuntu 24.04:
    cmake --build . -j
    ```
 
+#### Option 3: Build as a standalone C++ package on macOS (Pixi)
+
+> [!NOTE]
+> The following instructions are for Apple Silicon macOS (`osx-arm64`) without ROS 2 support.
+
+Requirements
+
+- **Platform:** Apple Silicon (ARM64)
+- **Developer Tools:** Xcode with the macOS SDK
+- **Package Manager:** [Pixi](https://pixi.sh/) (tested with version 0.85.0)
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/ros-industrial/vda5050_core.git
+   cd vda5050_core
+   ```
+
+1. Install the required build dependencies:
+
+   ```bash
+   pixi install
+   ```
+
+   All required third-party build dependencies are managed by Pixi.
+   The Paho MQTT C and C++ libraries are automatically built from source
+   using the local package recipe.
+
+1. Build the library:
+
+   ```bash
+   pixi run build
+   ```
+
+   The build artifacts are generated in `build-pixi/`.
+
+> [!NOTE]
+> The Paho MQTT package recipe uses the experimental `pixi-build` feature.
+> To install the dependency versions recorded in `pixi.lock`, use `pixi install --locked`.
+
 #### Build Options
 
 Pass these flags through `colcon build --cmake-args -D<OPTION>=<VALUE>` or directly in CMake.
@@ -177,6 +217,12 @@ Pass these flags through `colcon build --cmake-args -D<OPTION>=<VALUE>` or direc
 | `BUILD_PYTHON`   | `ON`    | Builds the Python bindings                              |
 | `BUILD_EXAMPLES` | `ON`    | Builds the examples                                     |
 | `BUILD_TESTING`  | `ON`    | Builds the tests and configured linters                 |
+
+> [!NOTE]
+> The Pixi build uses the default CMake options listed above.
+> These options can be modified in the `configure` task in
+> `pixi.toml`. ROS 2 support is not provided by the current
+> Pixi environment.
 
 ## Examples
 
@@ -536,6 +582,13 @@ Run the unit and integration tests using `colcon`.
 
 ```bash
 colcon test --event-handlers console_direct+ --packages-select vda5050_core
+```
+
+For the standalone macOS build using Pixi, run the following
+from the root of the repository:
+
+```bash
+pixi run test
 ```
 
 > [!NOTE]
