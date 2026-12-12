@@ -164,6 +164,65 @@ TEST_F(AdapterLocalizationTest, MissingParametersFail)
   adapter->stop();
 }
 
+TEST_F(AdapterLocalizationTest, NonNumericParameterFailsWithoutLocalizing)
+{
+  std::atomic_bool localized = false;
+
+  adapter->on_localize(
+    [&](
+      LocalizationRequest /*request*/,
+      std::shared_ptr<ActionExecution> execution) {
+      localized = true;
+      execution->finished();
+    });
+
+  adapter->start();
+
+  auto action = make_action("action_1", "initPosition");
+
+  action.action_parameters = {
+    ActionParameter{"x", "not-a-number"}, ActionParameter{"y", "2.0"},
+    ActionParameter{"theta", "0.5"}, ActionParameter{"mapId", "world_map"},
+    ActionParameter{"lastNodeId", "N0"}};
+
+  InstantActions actions;
+  actions.actions.push_back(action);
+
+  inject_message(
+    fmt::format("{}/instantActions", protocol_adapter->get_topic_prefix()),
+    nlohmann::json(actions).dump());
+
+  ASSERT_TRUE(wait_until([&] {
+    std::lock_guard<std::mutex> lock(publish_mutex);
+    if (published.empty()) return false;
+    try
+    {
+      auto state = nlohmann::json::parse(published.back().message).get<State>();
+      return !state.action_states.empty() &&
+             state.action_states.front().action_status == ActionStatus::FAILED;
+    }
+    catch (...)
+    {
+      return false;
+    }
+  }));
+
+  // A malformed coordinate must be rejected, not handed to the callback.
+  EXPECT_FALSE(localized.load());
+
+  State state;
+  {
+    std::lock_guard<std::mutex> lock(publish_mutex);
+    state = nlohmann::json::parse(published.back().message).get<State>();
+  }
+
+  ASSERT_EQ(state.action_states.size(), 1);
+
+  EXPECT_EQ(state.action_states.front().action_status, ActionStatus::FAILED);
+
+  adapter->stop();
+}
+
 TEST_F(AdapterLocalizationTest, LocalizationUpdatesLastNode)
 {
   auto manager = adapter->state_manager();
