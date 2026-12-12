@@ -219,9 +219,10 @@ Pass these flags through `colcon build --cmake-args -D<OPTION>=<VALUE>` or direc
 | `BUILD_TESTING`  | `ON`    | Builds the tests and configured linters                 |
 
 > [!NOTE]
-> The Pixi build currently supports standalone builds only.
-> The build options can be modified in the `configure` task in
-> `pixi.toml`.
+> The Pixi build uses the default CMake options listed above.
+> These options can be modified in the `configure` task in
+> `pixi.toml`. ROS 2 support is not provided by the current
+> Pixi environment.
 
 ## Examples
 
