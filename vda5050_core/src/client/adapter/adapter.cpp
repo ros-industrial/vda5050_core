@@ -501,8 +501,7 @@ void Adapter::Implementation::handle_init_position(
       // double. This runs on the dispatch thread, where an escaping exception
       // would terminate the whole client, so reject the action instead.
       VDA5050_ERROR(
-        "Rejected initPosition: parameter [{}] is not a number",
-        parameter.key);
+        "Rejected initPosition: parameter [{}] is not a number", parameter.key);
 
       // execution->failed() already requests a state publish through its
       // status callback.

@@ -168,13 +168,12 @@ TEST_F(AdapterLocalizationTest, NonNumericParameterFailsWithoutLocalizing)
 {
   std::atomic_bool localized = false;
 
-  adapter->on_localize(
-    [&](
-      LocalizationRequest /*request*/,
-      std::shared_ptr<ActionExecution> execution) {
-      localized = true;
-      execution->finished();
-    });
+  adapter->on_localize([&](
+                         LocalizationRequest /*request*/,
+                         std::shared_ptr<ActionExecution> execution) {
+    localized = true;
+    execution->finished();
+  });
 
   adapter->start();
 
