@@ -167,8 +167,6 @@ install_macos() {
     # macOS on Intel x86_64 is Homebrew Tier 3 as of September 2026: no bottles
     # are built for it any more, we simply use those shipped with the GHA image.
     # brew install here would rebuild cmake and openssl@3 from source taking a long time.
-    # find_package(OpenSSL) needs OPENSSL_ROOT_DIR; pyproject.toml sets it for
-    # this platform in [[tool.cibuildwheel.overrides]].
     INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX:-/usr/local}"
     openssl_prefix="$INSTALL_PREFIX/opt/openssl@3"
   else
