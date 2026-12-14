@@ -63,3 +63,48 @@ jobs:
           CC: "clang"
           CXX: "clang++"
           TARGET_CMAKE_ARGS: '-DENABLE_ROS2=ON'
+
+  macos-pixi:
+    name: Build and test (macOS ARM64, Pixi)
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check architecture
+        run: |
+          uname -m
+          test "$(uname -m)" = "arm64"
+
+      - name: Set up Pixi
+        uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.85.0
+          run-install: false
+          cache: false
+
+      - name: Install dependencies
+        run: pixi install --locked
+
+      - name: Build library
+        run: pixi run build
+
+      - name: Verify Python bindings
+        run: |
+          pixi run python -c "import sys; sys.path.insert(0, 'build-pixi/python'); import _core; print('Python bindings loaded successfully')"
+
+      - name: Install MQTT broker
+        run: brew install mosquitto
+
+      - name: Start MQTT broker
+        run: |
+          mosquitto -d -p 1883
+          sleep 2
+          nc -z localhost 1883
+
+      - name: Run tests
+        run: pixi run test

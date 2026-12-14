@@ -18,3 +18,7 @@ docs/api
 
 .agents
 CLAUDE.md
+
+# Pixi environment and generated build files
+/.pixi/
+/build-pixi/
