@@ -161,12 +161,29 @@ ensure_single_macos_paho_prefix() {
 }
 
 install_macos() {
-  brew install cmake openssl@3
+  local openssl_prefix
 
-  INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX:-$(brew --prefix)}"
-  ensure_single_macos_paho_prefix "$INSTALL_PREFIX"
+  if [[ "$(uname -m)" == "x86_64" ]]; then
+    # macOS on Intel x86_64 is Homebrew Tier 3 as of September 2026: no bottles
+    # are built for it any more, we simply use those shipped with the GHA image.
+    # Installing here would rebuild cmake and openssl@3 from source, 44 min and
+    # 10 min of CI time, to arrive at the same thing.
+    # openssl@3 is keg-only, i.e. never symlinked into the prefix, so
+    # find_package(OpenSSL) needs OPENSSL_ROOT_DIR; pyproject.toml sets it for
+    # this platform in [[tool.cibuildwheel.overrides]].
+    INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX:-/usr/local}"
+    openssl_prefix="$INSTALL_PREFIX/opt/openssl@3"
+  else
+    brew install cmake openssl@3
+
+    INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX:-$(brew --prefix)}"
+    openssl_prefix="$(brew --prefix openssl@3)"
+
+    ensure_single_macos_paho_prefix "$INSTALL_PREFIX"
+  fi
+
   export CMAKE_PREFIX_PATH="$INSTALL_PREFIX"
-  REPAIR_LIBRARY_PATH="$INSTALL_PREFIX/lib:$(brew --prefix openssl@3)/lib"; export REPAIR_LIBRARY_PATH
+  REPAIR_LIBRARY_PATH="$INSTALL_PREFIX/lib:$openssl_prefix/lib"; export REPAIR_LIBRARY_PATH
 
   install_fmt_from_source
   install_json_from_source

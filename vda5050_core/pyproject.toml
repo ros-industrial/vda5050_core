@@ -75,3 +75,16 @@ manylinux-x86_64-image = "manylinux_2_28"
 manylinux-aarch64-image = "manylinux_2_28"
 musllinux-x86_64-image = "musllinux_1_2"
 musllinux-aarch64-image = "musllinux_1_2"
+
+# openssl@3 is keg-only: Homebrew never symlinks it into the prefix, so
+# find_package(OpenSSL) cannot see it and Paho fails to configure with "Could
+# NOT find OpenSSL". /usr/local is always the Homebrew prefix on Intel and the
+# opt symlink is stable across openssl@3 versions. arm64 needs no help here: a
+# linked openssl@4 satisfies the search there.
+# "append" keeps any environment set by a lower layer, e.g. a future
+# [tool.cibuildwheel.macos] table; the CI workflow appends its own deployment
+# target on top with CIBW_INHERIT.
+[[tool.cibuildwheel.overrides]]
+select = "*-macosx_x86_64"
+inherit.environment = "append"
+environment = { OPENSSL_ROOT_DIR = "/usr/local/opt/openssl@3" }

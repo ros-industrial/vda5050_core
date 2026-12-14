@@ -127,6 +127,10 @@ jobs:
         run: |
           CIBW="MACOSX_DEPLOYMENT_TARGET=15.0"
           echo "CIBW_ENVIRONMENT_MACOS=$CIBW" >> "$GITHUB_ENV"
+          # CIBW_ENVIRONMENT_MACOS is cibuildwheel's highest precedence layer
+          # and would otherwise replace the environment tables in
+          # pyproject.toml wholesale, dropping the x86_64 OPENSSL_ROOT_DIR.
+          echo "CIBW_INHERIT=environment-macos: append" >> "$GITHUB_ENV"
 
       - name: Build wheels
         run: >
