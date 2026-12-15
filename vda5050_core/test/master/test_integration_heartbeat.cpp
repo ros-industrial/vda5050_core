@@ -122,7 +122,7 @@ TEST(HeartbeatListenerTest, HeartbeatNotReceivedTimeout)
         std::to_string(heartbeat_failed.load()));
       heartbeat_failed.store(true);
       VDA5050_INFO(
-        "Heartbeat_failed after store: ",
+        "Heartbeat_failed after store: {}",
         std::to_string(heartbeat_failed.load()));
     },
     ConnectionHeartbeatInterval + 1);
