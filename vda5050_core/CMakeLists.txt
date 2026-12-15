@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.10)
 project(vda5050_core VERSION 0.1.0)
 
 if(NOT CMAKE_CXX_STANDARD)

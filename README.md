@@ -91,9 +91,9 @@ pip install vda5050_core
 
 Requirements
 - **C++ Compiler:** C++17 or higher
-- **Build System:** CMake $\ge$ 3.8, `colcon` (optional for ROS 2 workspaces)
+- **Build System:** CMake $\ge$ 3.10, `colcon` (optional for ROS 2 workspaces)
 - **System Libraries:** `nlohmann-json3-dev`, `libfmt-dev`, `libpaho-mqtt-dev`, `libpaho-mqttpp-dev`
-- **Optional:** ROS 2 (Humble/Jazzy) for `vda5050_interfaces`, `pybind11` for Python bindings.
+- **Optional:** ROS 2 (Humble/Jazzy/Lyrical) for `vda5050_interfaces`, `pybind11` for Python bindings.
 
 #### Option 1: Build as a ROS 2 package (`rosdep` and `colcon`)
 

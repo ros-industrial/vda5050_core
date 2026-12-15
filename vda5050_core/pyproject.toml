@@ -1,4 +1,6 @@
 [build-system]
+# pybind11<3.0 is kept for the PyPI wheels only. ROS 2 builds use the distro's
+# default pybind11 (3.x on Lyrical). For more info see python/src/core.cpp.
 requires = ["scikit-build-core>=0.11", "pybind11<3.0"]
 build-backend = "scikit_build_core.build"
 

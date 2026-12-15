@@ -17,7 +17,7 @@
   <buildtool_depend>ament_cmake_python</buildtool_depend>
   <buildtool_depend>python3</buildtool_depend>
 
-  <build_depend>nlohmann-json-dev</build_depend>
+  <build_depend condition="$ROS_DISTRO != 'lyrical'">nlohmann-json-dev</build_depend>
 
   <depend>libpaho-mqtt-dev</depend>
   <depend>libpaho-mqttpp-dev</depend>

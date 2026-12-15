@@ -41,8 +41,11 @@ function(vda5050_ament_lint_common)
     # The output typically looks something like: "<platform> clang-format version 17.0.6-<platform-version>"
     string(REGEX REPLACE ".*version \([0-9.]\+\).*" "\\1" CLANG_FORMAT_VERSION "${CLANG_FORMAT_VERSION_OUTPUT}")
 
+    # Formatting is checked against clang-format 16–18 (Jazzy). Newer versions
+    # (e.g. 21 on Lyrical) have some changes that fails the test
     message(STATUS "clang-format version: ${CLANG_FORMAT_VERSION}")
-    if(CLANG_FORMAT_VERSION VERSION_GREATER_EQUAL "16.0.0")
+    if(CLANG_FORMAT_VERSION VERSION_GREATER_EQUAL "16.0.0" AND
+       CLANG_FORMAT_VERSION VERSION_LESS "19.0.0")
       find_package(ament_cmake_clang_format REQUIRED)
       ament_clang_format(
         CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../.clang-format"
