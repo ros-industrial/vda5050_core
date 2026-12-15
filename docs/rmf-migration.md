@@ -1,3 +1,5 @@
+> [!WARNING] Outdated documentation. We are working on updating it soon ...
+
 # Migrating an Open-RMF Robot Integration using Python Bindings
 
 This guide explains how to adapt the provided Python VDA5050 fleet adapter example for a real robot. 
