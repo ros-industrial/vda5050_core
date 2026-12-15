@@ -176,9 +176,9 @@ bool HeartbeatListener::is_timeout()
     const auto age_s =
       std::chrono::duration_cast<std::chrono::seconds>(age).count();
     VDA5050_WARN(
-      "[" + id_ + "] Connection heartbeat timeout after " +
-      std::to_string(age_s) + " seconds " +
-      "(max: " + std::to_string(heartbeat_interval_) + "s)");
+      "[{}] Connection heartbeat timeout after {} seconds (max: {} s)", id_,
+      std::to_string(age_s), std::to_string(heartbeat_interval_));
+
     return true;
   }
   return false;
