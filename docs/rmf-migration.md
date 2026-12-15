@@ -1,4 +1,5 @@
-> [!WARNING] Outdated documentation. We are working on updating it soon ...
+> [!CAUTION]
+> Outdated documentation. We are working on updating it soon ...
 
 # Migrating an Open-RMF Robot Integration using Python Bindings
 
