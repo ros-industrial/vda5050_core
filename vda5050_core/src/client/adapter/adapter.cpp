@@ -482,16 +482,31 @@ void Adapter::Implementation::handle_init_position(
 
   for (const auto& parameter : parameters)
   {
-    if (parameter.key == "x")
-      x = std::stod(parameter.value);
-    else if (parameter.key == "y")
-      y = std::stod(parameter.value);
-    else if (parameter.key == "theta")
-      theta = std::stod(parameter.value);
-    else if (parameter.key == "mapId")
-      map_id = parameter.value;
-    else if (parameter.key == "lastNodeId")
-      last_node_id = parameter.value;
+    try
+    {
+      if (parameter.key == "x")
+        x = std::stod(parameter.value);
+      else if (parameter.key == "y")
+        y = std::stod(parameter.value);
+      else if (parameter.key == "theta")
+        theta = std::stod(parameter.value);
+      else if (parameter.key == "mapId")
+        map_id = parameter.value;
+      else if (parameter.key == "lastNodeId")
+        last_node_id = parameter.value;
+    }
+    catch (const std::invalid_argument&)
+    {
+      execution->failed("Invalid numeric value in initPosition parameter");
+      request_state_publish();
+      return;
+    }
+    catch (const std::out_of_range&)
+    {
+      execution->failed("Out-of-range numeric value in initPosition parameter");
+      request_state_publish();
+      return;
+    }
   }
 
   if (!x || !y || !theta || !map_id || !last_node_id)
