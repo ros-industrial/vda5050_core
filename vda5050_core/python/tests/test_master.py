@@ -22,7 +22,6 @@ import pytest
 from conftest import MockMqttClientInterface
 from vda5050_core import _core
 from vda5050_core.master import AGV, VDA5050Master
-from vda5050_core.transport import MqttClientInterface
 
 
 def test_master_imports():
