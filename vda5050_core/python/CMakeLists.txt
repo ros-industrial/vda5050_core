@@ -71,7 +71,9 @@ else()
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/share/${PROJECT_NAME}/hook/pythonpath.dsv "prepend-non-duplicate;PYTHONPATH;${PYTHON_INSTALL_DIR}")
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/${PROJECT_NAME}/hook/pythonpath.dsv DESTINATION share/${PROJECT_NAME}/hook)
 
-  # Skip adding Python tests in sanitizer builds
+  # Python tests are not registered in sanitizer builds.
+  # TODO(anyone): run them in sanitizer builds by preloading the sanitizer runtime using LD_PRELOAD, e.g.
+  # https://github.com/ros-industrial/rmf2_scheduler/blob/ed4d12533f9b284f5e103732ed638cc9d3f5a88e/rmf2_scheduler_py/test/unit/CMakeLists.txt#L11-L52
   if(BUILD_TESTING AND NOT (CMAKE_CXX_FLAGS MATCHES "-fsanitize="))
     find_package(ament_cmake_pytest QUIET)
 
