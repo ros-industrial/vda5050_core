@@ -17,10 +17,17 @@
  */
 
 #include <pybind11/pybind11.h>
-// pybind11 2.x and 3.x are both supported. Build against the same pybind11
-// major version as the other pybind11 modules loaded in the same process
-// Mixing 2.x and 3.x can break cross-module type conversion.
-// On 3.x, Python subclasses of trampolined classes use py::smart_holder
+// pybind11 2.x and 3.x are both supported. On 3.x, trampoline classes use
+// `py::smart_holder` + `py::trampoline_self_life_support` (see transport.cpp).
+//
+// Each pybind11 module keeps a registry of the C++ types it binds and only
+// modules built with compatible pybind11 versions share it. Loading this
+// module next to other pybind11 modules is always fine, but a downstream
+// pybind11 extension that takes, returns or inherits the types exposed here
+// must be built with the same pybind11 version as this module, otherwise
+// passing these types fails with "TypeError".
+//
+// Builds within one ROS distro use the system pybind11 and always match.
 
 #include "vda5050_core_py/client.hpp"
 #include "vda5050_core_py/master.hpp"

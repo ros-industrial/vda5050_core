@@ -31,10 +31,19 @@ using vda5050_core::transport::MqttClientInterface;
 
 namespace {
 
-// pybind11 >= 3.0: py::smart_holder + py::trampoline_self_life_support keep a
-// Python subclass alive while C++ still holds it. Without them, a Python
-// MqttClientInterface can be freed while the master still calls into it
-// pybind11 2.x: keeps the previous std::shared_ptr holder.
+// A Python subclass of MqttClientInterface must stay alive as long as C++
+// (e.g. the master) still holds it. With a plain std::shared_ptr holder only
+// the C++ part is kept alive. Once the last Python reference is gone, calls
+// into the Python overrides fail or crash (for both pybind11 2.x and 3.x).
+//
+// pybind11 3.x fixes this with `py::smart_holder` +
+// `py::trampoline_self_life_support`.
+//
+// pybind11 2.x has no equivalent, so there the previous std::shared_ptr
+// holder remains the same.
+//
+// Reference:
+// https://pybind11.readthedocs.io/en/stable/changelog.html#version-3-0-0-july-10-2025
 class PyMqttClientInterface : public MqttClientInterface
 #ifdef PYBIND11_HAS_INTERNALS_WITH_SMART_HOLDER_SUPPORT
 ,
