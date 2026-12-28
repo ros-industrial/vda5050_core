@@ -19,45 +19,10 @@ import weakref
 from datetime import datetime
 
 import pytest
+from conftest import MockMqttClientInterface
 from vda5050_core import _core
 from vda5050_core.master import AGV, VDA5050Master
 from vda5050_core.transport import MqttClientInterface
-
-
-class PyMqttClient(MqttClientInterface):
-    def __init__(self):
-        super().__init__()
-        self.calls = []
-        self._connected = False
-
-    def connect(self):
-        self.calls.append("connect")
-        self._connected = True
-
-    def disconnect(self):
-        self.calls.append("disconnect")
-        self._connected = False
-
-    def connected(self):
-        return self._connected
-
-    def publish(self, topic, message, qos, retain=False):
-        pass
-
-    def subscribe(self, topic, handler, qos):
-        pass
-
-    def unsubscribe(self, topic):
-        pass
-
-    def set_will(self, topic, message, qos, retain=True):
-        pass
-
-    def set_connection_lost_callback(self, handler):
-        pass
-
-    def set_connected_callback(self, handler):
-        pass
 
 
 def test_master_imports():
@@ -145,7 +110,8 @@ def test_master_last_connected(mock_mqtt_client):
     reason="Python-subclass lifetime is only guaranteed with pybind11 >= 3.0",
 )
 def test_master_keeps_python_mqtt_client_alive():
-    client = PyMqttClient()
+    client = MockMqttClientInterface()
+    client.mock.connected.return_value = False
     client_ref = weakref.ref(client)
 
     master = VDA5050Master.make(client)
@@ -156,4 +122,4 @@ def test_master_keeps_python_mqtt_client_alive():
     assert client is not None, "Python client was free while C++ holds it"
 
     master.connect()
-    assert "connect" in client.calls
+    assert client.mock.connect.call_count == 1
