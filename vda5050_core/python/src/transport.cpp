@@ -31,8 +31,12 @@ using vda5050_core::transport::MqttClientInterface;
 
 namespace {
 
+// pybind11 >= 3.0: py::smart_holder + py::trampoline_self_life_support keep a
+// Python subclass alive while C++ still holds it. Without them, a Python
+// MqttClientInterface can be freed while the master still calls into it
+// pybind11 2.x: keeps the previous std::shared_ptr holder.
 class PyMqttClientInterface : public MqttClientInterface
-#ifdef VDA5050_PY_SMART_HOLDER
+#ifdef PYBIND11_HAS_INTERNALS_WITH_SMART_HOLDER_SUPPORT
 ,
                               public py::trampoline_self_life_support
 #endif
@@ -95,12 +99,6 @@ public:
   }
 };
 
-#ifdef VDA5050_PY_SMART_HOLDER
-using MqttClientHolder = py::smart_holder;
-#else
-using MqttClientHolder = std::shared_ptr<MqttClientInterface>;
-#endif
-
 }  // namespace
 
 void bind_transport(py::module_& m)
@@ -108,7 +106,13 @@ void bind_transport(py::module_& m)
   auto m_transport =
     m.def_submodule("transport", "VDA5050 MQTT transport layer");
 
-  py::class_<MqttClientInterface, PyMqttClientInterface, MqttClientHolder>(
+#ifdef PYBIND11_HAS_INTERNALS_WITH_SMART_HOLDER_SUPPORT
+  py::class_<MqttClientInterface, PyMqttClientInterface, py::smart_holder>(
+#else
+  py::class_<
+    MqttClientInterface, PyMqttClientInterface,
+    std::shared_ptr<MqttClientInterface> >(
+#endif
     m_transport, "MqttClientInterface")
     .def(py::init<>())
     .def("connect", &MqttClientInterface::connect)

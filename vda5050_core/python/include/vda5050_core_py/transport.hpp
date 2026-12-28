@@ -22,13 +22,6 @@
 #include <pybind11/pybind11.h>
 
 namespace py = pybind11;
-// pybind11 >= 3.0: py::smart_holder + py::trampoline_self_life_support keep a
-// Python subclass alive while C++ still holds it. Without them, a Python
-// MqttClientInterface can be freed while the master still calls into it
-// pybind11 2.x: keeps the previous std::shared_ptr holder.
-#ifdef PYBIND11_HAS_INTERNALS_WITH_SMART_HOLDER_SUPPORT
-#define VDA5050_PY_SMART_HOLDER 1
-#endif
 
 namespace vda5050_core_py {
 
