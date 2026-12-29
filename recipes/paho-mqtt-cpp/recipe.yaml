@@ -1,0 +1,54 @@
+
+context:
+  version: "1.6.0"
+
+package:
+  name: paho-mqtt-cpp
+  version: ${{ version }}
+
+source:
+  - git: https://github.com/eclipse-paho/paho.mqtt.cpp.git
+    tag: v1.6.0
+
+build:
+  number: 0
+  script:
+    - |
+      cmake -S . -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+        -DCMAKE_PREFIX_PATH="$PREFIX" \
+        -DOPENSSL_ROOT_DIR="$PREFIX" \
+        -DPAHO_WITH_MQTT_C=ON \
+        -DPAHO_WITH_SSL=ON \
+        -DPAHO_BUILD_SHARED=ON \
+        -DPAHO_BUILD_STATIC=OFF \
+        -DPAHO_BUILD_EXAMPLES=OFF \
+        -DPAHO_BUILD_TESTS=OFF \
+        -DPAHO_ENABLE_TESTING=OFF
+
+      cmake --build build --parallel 4
+      cmake --install build
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - cmake >=3.28,<4
+    - ninja
+    - git
+  host:
+    - openssl >=3,<4
+  run:
+    - openssl >=3,<4
+
+tests:
+  - script:
+      - test -f "$PREFIX/lib/libpaho-mqttpp3.dylib"
+      - test -f "$PREFIX/lib/libpaho-mqtt3as.dylib"
+      - test -f "$PREFIX/include/mqtt/async_client.h"
+
+about:
+  homepage: https://github.com/eclipse-paho/paho.mqtt.cpp
+  license: EPL-2.0 OR BSD-3-Clause
+  summary: Eclipse Paho MQTT C and C++ client libraries
