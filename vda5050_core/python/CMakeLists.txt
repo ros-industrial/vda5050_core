@@ -54,26 +54,13 @@ if(SKBUILD)
       INSTALL_RPATH "${origin_token}"
   )
 else()
-  find_package(ament_cmake_python QUIET)
+  set(PYTHON_INSTALL_DIR "lib/python${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}/site-packages")
 
-  if(NOT ament_cmake_python_FOUND)
-    message(WARNING
-      "Python build with CMake only detected, some functions are not supported. (For example, `pip show vda5050_core`)\n"
-      "Switch to using scikit-build-core or ament_cmake_python instead!"
-    )
-
-    # setup installation path for ament_cmake hooks
-    set(PYTHON_INSTALL_DIR "local/lib/python${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}/site-packages")
-
-    install(
-      DIRECTORY ${PROJECT_NAME}/
-      DESTINATION ${PYTHON_INSTALL_DIR}/${PROJECT_NAME}
-    )
-
-    # TODO(anyone): egg installation to make package detectable by pip
-  else()
-    ament_python_install_package(${PROJECT_NAME})
-  endif()
+  # TODO(anyone): egg installation to make package detectable by pip
+  install(
+    DIRECTORY ${PROJECT_NAME}/
+    DESTINATION ${PYTHON_INSTALL_DIR}/${PROJECT_NAME}
+  )
 
   install(TARGETS
     _core
@@ -83,4 +70,37 @@ else()
   # export python path as hooks used by ament_cmake
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/share/${PROJECT_NAME}/hook/pythonpath.dsv "prepend-non-duplicate;PYTHONPATH;${PYTHON_INSTALL_DIR}")
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/share/${PROJECT_NAME}/hook/pythonpath.dsv DESTINATION share/${PROJECT_NAME}/hook)
+
+  # Python tests are not registered in sanitizer builds.
+  # TODO(anyone): run them in sanitizer builds by preloading the sanitizer runtime using LD_PRELOAD, e.g.
+  # https://github.com/ros-industrial/rmf2_scheduler/blob/ed4d12533f9b284f5e103732ed638cc9d3f5a88e/rmf2_scheduler_py/test/unit/CMakeLists.txt#L11-L52
+  if(BUILD_TESTING AND NOT (CMAKE_CXX_FLAGS MATCHES "-fsanitize="))
+    find_package(ament_cmake_pytest QUIET)
+
+    if(ament_cmake_pytest_FOUND)
+      ament_add_pytest_test(test_py_types_json
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_json.py
+        APPEND_ENV PYTHONPATH=${CMAKE_INSTALL_PREFIX}/${PYTHON_INSTALL_DIR}
+        TIMEOUT 120
+      )
+
+      ament_add_pytest_test(test_py_client
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_client.py
+        APPEND_ENV PYTHONPATH=${CMAKE_INSTALL_PREFIX}/${PYTHON_INSTALL_DIR}
+        TIMEOUT 120
+      )
+
+      ament_add_pytest_test(test_py_master
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_master.py
+        APPEND_ENV PYTHONPATH=${CMAKE_INSTALL_PREFIX}/${PYTHON_INSTALL_DIR}
+        TIMEOUT 120
+      )
+
+      ament_add_pytest_test(test_py_rmf_migration
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rmf_migration.py
+        APPEND_ENV PYTHONPATH=${CMAKE_INSTALL_PREFIX}/${PYTHON_INSTALL_DIR}
+        TIMEOUT 120
+      )
+    endif()
+  endif()
 endif()
