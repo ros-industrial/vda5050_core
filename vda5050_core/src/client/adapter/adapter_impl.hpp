@@ -164,6 +164,8 @@ public:
 
   types::Factsheet make_default_factsheet();
 
+  void add_built_in_actions(types::Factsheet& factsheet) const;
+
   bool is_order_complete(const ActiveOrder& active_order);
 };
 
